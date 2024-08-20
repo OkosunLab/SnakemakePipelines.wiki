@@ -13,3 +13,72 @@ At the most basic a sample sheet needs to have the sample IDs as the first colum
 sample |
 --- |
 sampleA |
+
+This column is used to form the keys of the dictionary.
+
+Other columns can be added as required by the pipeline. The below outlines the minimum Sample.Sheet require for the matched tumour normal variant calling pipeline e.g.
+
+sample | tumour | tumourID | normal | normalID
+--- | --- | --- | --- | ---
+sampleA | Alignment/sampleA.bam | sampleA | Alignment/sampleA.normal.bam | sampleA.normal
+sampleB | Alignment/sampleB.bam | sampleB | Alignment/sampleB.normal.bam | sampleB.normal
+
+The first row is taken and used as the headers for sub dictionaries, leading to a nested dictionary structure like this:
+
+```bash
+{"sampleA": {
+     "sample": "sampleA",
+     "tumourBam": "Alignment/sampleA.bam",
+     "tumourID": "sampleA",
+     "normalBam": "Alignment/sampleA.normal.bam",
+     "sample": "sampleA.normal"
+    },
+"sampleB": {
+     "sample": "sampleB",
+     "tumourBam": "Alignment/sampleB.bam",
+     "tumourID": "sampleB",
+     "normalBam": "Alignment/sampleB.normal.bam",
+     "sample": "sampleB.normal"
+    }
+}
+```
+
+## Generating the dictionary
+
+The following code will generate the nested sample dictionary:
+
+```python
+## Load Sample Sheet
+sampleFile = open(config["SampleSheet"]).readlines()
+## Take the first line as a header
+header = sampleFile.pop(0).rstrip().split("\t")
+## Generate sample dictionary
+sampleSheet = {}
+## Run through the sample file and create a dictionary
+for line in sampleFile:
+        ## Remove whitespace and split on tabs
+        line = line.rstrip().split("\t")
+        ## zip the line info (values) and the header (keys) to generate a dictionary
+        rv = dict(zip(header, line))
+        ## if the sample name isn't in the dictionary keys:
+        if not rv["sample"] in sampleSheet.keys():
+                ## Add it and attach the dictionary
+                ## N.B. "sample" needs to be unique
+                sampleSheet[rv["sample"]] = rv
+        ## If there are multiple samples
+        else:
+                ## Raise and error and complain about it.
+                raise Exception("Sorry, please make sure the sample column is unique")
+```
+
+You can pop this at the top of your snakefile to read in the sample sheet (the SampleSheet needs to be defined in the yaml file)
+
+## Accessing bits of the dictionary
+
+As it is a python dictionary you can access any part of this object like you would any other dictionary.
+
+If your pipeline has a sample wildcard that matches the samples IDs in the first column you could access the tumour bam file like so:
+
+```python
+sampleFile["sampleA"]["tumour"]
+```
