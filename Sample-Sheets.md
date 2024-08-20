@@ -2,7 +2,7 @@
 
 ## Contents
 
-1. (How to create a sample sheet)[#how-to-create-a-sample-sheet]
+1. [[How to create a sample sheet|How-to-create-a-sample-sheet]]
 2. (Writing pipelines involing sample sheets)[#writing-pipelines-involing-sample-sheets]
     1. (Generating the dictionary)[#Generating-the-dictionary]
     2. (Accessing bits of the dictionary)[#Accessing-bits-of-the-dictionary]
