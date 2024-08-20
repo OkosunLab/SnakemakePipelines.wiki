@@ -80,5 +80,18 @@ As it is a python dictionary you can access any part of this object like you wou
 If your pipeline has a sample wildcard that matches the samples IDs in the first column you could access the tumour bam file like so:
 
 ```python
-sampleFile["sampleA"]["tumour"]
+sampleFile["{sample}"]["tumour"]
 ```
+
+importantly though in order to use wildcards like this, you will need to use the lambda functionality. e.g.
+
+```python
+rule foo:
+    input:
+         tumour=lambda w: sampleSheet[w.sample]["tumour"], 
+         normal=lambda w: sampleSheet[w.sample]["normal"]
+    params:
+         normalfile=lambda w: "-normal-sample {}".format(sampleSheet[w.sample]["normalID"])
+```
+
+Here the call to lambda is storing the current wildcards into w and you can access them by using w.name. Above we use w.sample to get the sample wildcard.
