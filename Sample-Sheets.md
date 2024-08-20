@@ -1,12 +1,5 @@
 # Sample sheets
 
-## Contents
-
-1. [[How to create a sample sheet|How-to-create-a-sample-sheet]]
-2. (Writing pipelines involing sample sheets)[#writing-pipelines-involing-sample-sheets]
-    1. (Generating the dictionary)[#Generating-the-dictionary]
-    2. (Accessing bits of the dictionary)[#Accessing-bits-of-the-dictionary]
-
 We have tried hard coding information into the snakefile itself (e.g. take all files in FASTQ_Raw/ and then work out which is read 1 which is read 2 and align everything) but this becomes difficult with a sufficiently complex pipeline.
 
 Therefore we have implemented the use sample sheets that the pipeline will read and generate a python dictionary from allowing for multiple different things to be linked to a single sampleID.
